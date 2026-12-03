@@ -2,7 +2,13 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./Modal.css";
 
-function Modal({ children, onClose, label, className = "", overlayClassName = "" }) {
+function Modal({
+  children,
+  onClose,
+  label,
+  className = "",
+  overlayClassName = "",
+}) {
   const panelRef = useRef(null);
   const onCloseRef = useRef(onClose);
 
@@ -24,7 +30,10 @@ function Modal({ children, onClose, label, className = "", overlayClassName = ""
     document.body.style.overflow = "hidden";
 
     const focusTimer = window.setTimeout(() => {
-      if (panelRef.current && !panelRef.current.contains(document.activeElement)) {
+      if (
+        panelRef.current &&
+        !panelRef.current.contains(document.activeElement)
+      ) {
         panelRef.current.focus();
       }
     }, 10);
