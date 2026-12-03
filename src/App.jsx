@@ -1,122 +1,121 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import Navbar from "./components/layout/Navbar";
+import RightSidebar from "./components/layout/RightSidebar";
+import MobileNav from "./components/layout/MobileNav";
+import Feed from "./components/feed/Feed";
+import CreatePostModal from "./components/modals/CreatePostModal";
+import StoryViewer from "./components/modals/StoryViewer";
+import Icon from "./components/ui/Icon";
+import { currentUser } from "./data/users";
+import { initialPosts } from "./data/posts";
+import { stories } from "./data/stories";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [posts, setPosts] = useState(initialPosts);
+  const [query, setQuery] = useState("");
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [activeStory, setActiveStory] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!toast) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setToast(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const showToast = (message) => setToast({ id: Date.now(), message });
+
+  const handleCreatePost = ({ content, image }) => {
+    const newPost = {
+      id: `post-${Date.now()}`,
+      author: currentUser,
+      time: "Just now",
+      location: currentUser.location,
+      content,
+      image,
+      imageAlt: image ? "Photo shared by Amina Yusuf" : "",
+      likes: 0,
+      shares: 0,
+      comments: [],
+      isNew: true,
+    };
+
+    setPosts((previousPosts) => [newPost, ...previousPosts]);
+    setIsCreateOpen(false);
+    setQuery("");
+    showToast("Your post is now live 💚");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleHidePost = (postId) => {
+    setPosts((previousPosts) => previousPosts.filter((post) => post.id !== postId));
+    showToast("Post hidden from your feed");
+  };
+
+  const handleTrendClick = (topic) => {
+    setQuery(topic);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <Navbar
+        onCreatePost={() => setIsCreateOpen(true)}
+        searchQuery={query}
+        onSearchChange={setQuery}
+      />
 
-      <div className="ticks"></div>
+      <div className="app__layout">
+        <Feed
+          posts={posts}
+          stories={stories}
+          query={query}
+          onClearSearch={() => setQuery("")}
+          onCreatePost={() => setIsCreateOpen(true)}
+          onOpenStory={(story) => setActiveStory(story.id)}
+          onAddStory={() => setIsCreateOpen(true)}
+          onHidePost={handleHidePost}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <RightSidebar
+          onCreatePost={() => setIsCreateOpen(true)}
+          onTrendClick={handleTrendClick}
+        />
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <MobileNav onCreatePost={() => setIsCreateOpen(true)} />
+
+      {isCreateOpen && (
+        <CreatePostModal
+          user={currentUser}
+          onClose={() => setIsCreateOpen(false)}
+          onCreate={handleCreatePost}
+        />
+      )}
+
+      {activeStory && (
+        <StoryViewer
+          stories={stories}
+          index={stories.findIndex((story) => story.id === activeStory)}
+          onClose={() => setActiveStory(null)}
+          onNavigate={(index) => setActiveStory(stories[index].id)}
+        />
+      )}
+
+      {toast && (
+        <div key={toast.id} className="toast" role="status" aria-live="polite">
+          <span className="toast__icon">
+            <Icon name="check" size={14} />
+          </span>
+          {toast.message}
+        </div>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
